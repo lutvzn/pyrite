@@ -8,6 +8,7 @@
 # Super+B to open the default browser, which the stock config has no bind for, and
 # starts the Noctalia shell, which comes from Fedora and only runs under Hyprland.
 # Noctalia also takes over the launcher and the volume, brightness and media keys.
+# Brave's Bitwarden pop-ups float instead of entering the tiled layout.
 # It also starts oo7 and the KWallet import, which sessions that uwsm doesn't
 # manage would otherwise only start on first use, after pam_oo7 has dropped the
 # login password. /etc/xdg-desktop-portal/hyprland-portals.conf uses oo7's Secret
@@ -55,6 +56,14 @@ sed -e 's/^local terminal .*/local terminal    = "footclient"/' \
     -e '/^hl.bind("XF86Audio\(Pause\|Play\)"/s/exec_cmd("[^"]*")/exec_cmd("noctalia msg media toggle")/' \
     -e '/^-- Requires playerctl$/d' \
     /usr/share/hypr/hyprland.lua > /etc/xdg/hypr/hyprland.lua
+cat >> /etc/xdg/hypr/hyprland.lua <<'LUA'
+
+hl.window_rule({
+    name  = "float-brave-bitwarden",
+    match = { class = "^brave-nngceckbapebfimnlniiiahkandclblb-.+$" },
+    float = true,
+})
+LUA
 grep -q '^local terminal    = "footclient"$' /etc/xdg/hypr/hyprland.lua
 grep -q 'mainMod .. " + B"' /etc/xdg/hypr/hyprland.lua
 test "$(grep -c '^hl.on("hyprland.start"' /etc/xdg/hypr/hyprland.lua)" -eq 1
